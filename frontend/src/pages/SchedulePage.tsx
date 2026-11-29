@@ -232,9 +232,7 @@ const SchedulePage = () => {
                                       <span className="task-card-no">{idx + 1}</span>
                                     </div>
                                     <div className="task-card-info">
-                                      {(row.main || row.hanger) && (
-                                        <div className="tv-line">{row.main && <><em className="tv-main">{row.main}</em> </>}{row.hanger && <><b>행거</b> <em>{row.hanger}</em></>}</div>
-                                      )}
+                                      {row.main && <div className="tv-line"><b>메인</b> <em>{row.main}</em></div>}
                                       {Object.keys({ ...(row.hand || {}), ...(row.wear || {}) }).map(h => (
                                         <div key={h}>
                                           {row.hand?.[h] && <div className="tv-line"><b>{h}H</b> <em>{row.hand[h]}</em></div>}
