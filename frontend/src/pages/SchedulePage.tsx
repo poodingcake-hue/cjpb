@@ -212,32 +212,41 @@ const SchedulePage = () => {
                         <div key={sec.id} className="task-view-sec">
                           <div className="task-view-head">
                             <span className="task-view-no">구간 {sec.id}</span>
+                            <span className="task-view-count">{sec.rows.length}개</span>
                             {sec.note && <span className="task-view-note">{sec.note}</span>}
+                            {sec.rows.length > 2 && <span className="task-view-more" aria-label="옆으로 넘겨 보기">👉</span>}
                           </div>
                           <div className="task-swipe">
-                            {sec.rows.map((row: any) => {
+                            {sec.rows.map((row: any, idx: number) => {
                               const d = getDisplayItem({ code: row.code, isMaster: false });
                               const supply = allSupplies?.find(x => String(x.code) === String(d.masterCode || row.code))?.text;
-                              const people = (label: string, o: Record<string, string>) =>
+                              const sizes = (o: Record<string, string>, tag: string) =>
                                 Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => (
-                                  <div key={label + k} className="tv-line"><b>{label}</b><em>{v}</em> {k}</div>
+                                  <div key={tag + k} className="tv-line"><b>{k}{tag}</b> <em>{v}</em></div>
                                 ));
                               return (
                                 <div key={row.code} className="task-card" onClick={() => navigate(`/detail/${d.masterCode || row.code}`)}>
-                                  <div className="task-card-img">
-                                    <img src={getProductImage(d) || ''} alt={d.name} />
+                                  <div className="task-card-body">
+                                    <div className="task-card-img">
+                                      <img src={getProductImage(d) || ''} alt={d.name} />
+                                      <span className="task-card-no">{idx + 1}</span>
+                                    </div>
+                                    <div className="task-card-info">
+                                      {(row.main || row.hanger) && (
+                                        <div className="tv-line">{row.main && <><b>메인</b> <em>{row.main}</em> </>}{row.hanger && <><b>행거</b> <em>{row.hanger}</em></>}</div>
+                                      )}
+                                      {Object.keys({ ...(row.hand || {}), ...(row.wear || {}) }).map(h => (
+                                        <div key={h}>
+                                          {row.hand?.[h] && <div className="tv-line"><b>{h}H</b> <em>{row.hand[h]}</em></div>}
+                                          {row.wear?.[h] && <div className="tv-line"><b>{h}F</b> <em>{row.wear[h]}</em></div>}
+                                        </div>
+                                      ))}
+                                      {sizes(row.model, 'F')}
+                                      {row.memo && <div className="tv-memo">{row.memo}</div>}
+                                      {supply && <div className="tv-supply">{supply}</div>}
+                                    </div>
                                   </div>
-                                  <div className="task-card-info">
-                                    <div className="tv-name">{d.name}</div>
-                                    {(row.main || row.hanger) && (
-                                      <div className="tv-line">{row.main && <><b>메인</b><em>{row.main}</em> </>}{row.hanger && <><b>행거</b><em>{row.hanger}</em></>}</div>
-                                    )}
-                                    {people('착장', row.wear)}
-                                    {people('모델', row.model)}
-                                    {people('핸들', row.hand)}
-                                    {row.memo && <div className="tv-memo">{row.memo}</div>}
-                                    {supply && <div className="tv-supply">{supply}</div>}
-                                  </div>
+                                  <div className="task-card-name">{d.name}</div>
                                 </div>
                               );
                             })}

@@ -9,6 +9,7 @@ import type { TaskRow, TaskSection, TaskSheet } from '../types';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const NO_IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50"><rect width="50" height="50" fill="%23f8f9fa"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="8" fill="%23adb5bd">No Image</text></svg>';
 
+const MODELS = ['모델1', '모델2'];   // 모델은 항상 2명
 const splitNames = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
 const emptyRow = (code: string): TaskRow => ({ code, main: '', hanger: '', hand: {}, wear: {}, model: {}, memo: '' });
 const makeSections = (n: number, prev: TaskSection[] = []): TaskSection[] =>
@@ -69,7 +70,6 @@ const TaskPage = () => {
 
   // ── 편집 중인 작업수행서 (저장 전까지는 화면에만) ──
   const [hostsInput, setHostsInput] = useState('');
-  const [modelsInput, setModelsInput] = useState('');
   const [sectionsCount, setSectionsCount] = useState<number | string>(2);
   const [sections, setSections] = useState<TaskSection[]>([]);
   const [dirty, setDirty] = useState(false);
@@ -84,12 +84,10 @@ const TaskPage = () => {
     if (!slot) return;
     if (saved) {
       setHostsInput((saved.hosts || []).join(', '));
-      setModelsInput((saved.models || []).join(', '));
       setSections(makeSections(saved.sections?.length || 1, saved.sections || []));
       setSectionsCount(saved.sections?.length || 1);
     } else {
       setHostsInput('');
-      setModelsInput('');
       setSections(makeSections(2));
       setSectionsCount(2);
     }
@@ -98,7 +96,7 @@ const TaskPage = () => {
   }, [slot]);
 
   const hosts = useMemo(() => splitNames(hostsInput), [hostsInput]);
-  const models = useMemo(() => splitNames(modelsInput), [modelsInput]);
+  const models = MODELS;
   const placed = useMemo(() => new Set(sections.flatMap(s => s.rows.map(r => r.code))), [sections]);
 
   const edit = (fn: (prev: TaskSection[]) => TaskSection[]) => { setSections(prev => fn(prev)); setDirty(true); };
@@ -164,7 +162,7 @@ const TaskPage = () => {
     setSaving(true);
     try {
       await saveTaskToBackend(slot, null);
-      setSections(makeSections(2)); setSectionsCount(2); setHostsInput(''); setModelsInput(''); setDirty(false);
+      setSections(makeSections(2)); setSectionsCount(2); setHostsInput(''); setDirty(false);
     } catch (e: any) {
       alert(e?.message || String(e));
     } finally {
@@ -184,9 +182,9 @@ const TaskPage = () => {
   const sizeCols = [
     { key: 'main', label: '메인', get: (r: TaskRow) => r.main, set: (r: TaskRow, v: string) => ({ ...r, main: v }) },
     { key: 'hanger', label: '행거', get: (r: TaskRow) => r.hanger, set: (r: TaskRow, v: string) => ({ ...r, hanger: v }) },
-    ...hosts.map(h => ({ key: `hand-${h}`, label: `${h} 핸들링`, get: (r: TaskRow) => r.hand[h] || '', set: (r: TaskRow, v: string) => ({ ...r, hand: { ...r.hand, [h]: v } }) })),
-    ...hosts.map(h => ({ key: `wear-${h}`, label: `${h} 착장`, get: (r: TaskRow) => r.wear[h] || '', set: (r: TaskRow, v: string) => ({ ...r, wear: { ...r.wear, [h]: v } }) })),
-    ...models.map(m => ({ key: `model-${m}`, label: `모델 ${m} 착장`, get: (r: TaskRow) => r.model[m] || '', set: (r: TaskRow, v: string) => ({ ...r, model: { ...r.model, [m]: v } }) })),
+    ...hosts.map(h => ({ key: `hand-${h}`, label: `${h}H (핸들링)`, get: (r: TaskRow) => r.hand[h] || '', set: (r: TaskRow, v: string) => ({ ...r, hand: { ...r.hand, [h]: v } }) })),
+    ...hosts.map(h => ({ key: `wear-${h}`, label: `${h}F (착장)`, get: (r: TaskRow) => r.wear[h] || '', set: (r: TaskRow, v: string) => ({ ...r, wear: { ...r.wear, [h]: v } }) })),
+    ...models.map(m => ({ key: `model-${m}`, label: `${m}F (착장)`, get: (r: TaskRow) => r.model[m] || '', set: (r: TaskRow, v: string) => ({ ...r, model: { ...r.model, [m]: v } }) })),
   ];
 
   const savedAt = saved?.updatedAt && !isNaN(Date.parse(saved.updatedAt)) ? new Date(saved.updatedAt) : null;
@@ -237,10 +235,7 @@ const TaskPage = () => {
                 <input type="text" placeholder="예: 지민, 서연 (쉼표로 구분)" value={hostsInput}
                   onChange={e => { setHostsInput(e.target.value); setDirty(true); }} className="task-text" />
               </label>
-              <label className="task-label">모델
-                <input type="text" placeholder="예: 모델A, 모델B (없으면 비워두기)" value={modelsInput}
-                  onChange={e => { setModelsInput(e.target.value); setDirty(true); }} className="task-text" />
-              </label>
+
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <span className="task-label" style={{ flex: 1 }}>구간 수</span>
                 <input type="number" min="1" max="10" value={sectionsCount} onChange={e => setSectionsCount(e.target.value)}

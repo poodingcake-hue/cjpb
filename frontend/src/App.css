@@ -1135,20 +1135,25 @@ a { color: var(--cj-violet); }
 }
 
 /* ───────── 작업수행서 (편성표 보기: 구간별 가로 스와이프) ───────── */
-.task-view { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-.task-view-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-.task-view-no { font-size: 12px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 10px; padding: 2px 9px; }
-.task-view-note { font-size: 12px; color: var(--cj-red, #e22d4b); font-weight: 700; }
-.task-swipe { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+.task-view { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.task-view-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.task-view-no { font-size: 12px; font-weight: 800; color: #fff; background: var(--primary); border-radius: 10px; padding: 2px 9px; flex-shrink: 0; }
+.task-view-count { font-size: 12px; font-weight: 800; color: var(--primary); flex-shrink: 0; }
+.task-view-note { font-size: 12px; color: var(--cj-red, #e22d4b); font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-view-more { margin-left: auto; font-size: 11px; line-height: 1; opacity: .75; flex-shrink: 0; animation: tvNudge 1.4s ease-in-out infinite; }
+@keyframes tvNudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+.task-swipe { display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; border: 1px solid #eee; border-radius: 10px; background: #fff; }
 .task-swipe::-webkit-scrollbar { display: none; }
-.task-card { flex: 0 0 calc(50% - 4px); scroll-snap-align: start; display: flex; background: #fff; border: 1px solid #eee; border-radius: 10px; overflow: hidden; cursor: pointer; min-height: 150px; }
-.task-card-img { flex: 0 0 44%; background: #f6f6f6; }
+.task-card { flex: 0 0 50%; scroll-snap-align: start; display: flex; flex-direction: column; background: #fff; border-right: 1px solid #eee; cursor: pointer; box-sizing: border-box; }
+.task-card-body { display: flex; min-height: 140px; flex: 1; }
+.task-card-img { flex: 0 0 46%; background: #f6f6f6; position: relative; }
 .task-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.task-card-no { position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: rgba(17,17,17,.75); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .task-card-info { flex: 1; min-width: 0; padding: 6px 7px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.35; }
-.tv-name { font-weight: 700; color: #111; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 2px; }
+.task-card-name { padding: 5px 7px 7px; font-size: 11px; font-weight: 700; color: #111; line-height: 1.3; border-top: 1px solid #f2f2f2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tv-line { color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tv-line b { color: #999; font-weight: 700; margin-right: 3px; font-size: 10px; }
+.tv-line b { color: #666; font-weight: 700; font-size: 10.5px; }
 .tv-line em { font-style: normal; font-weight: 800; color: var(--primary); }
 .tv-memo { color: #555; background: #f7f5fc; border-radius: 4px; padding: 2px 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tv-supply { color: #888; font-size: 10px; margin-top: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-@media (min-width: 900px) { .task-card { flex-basis: calc(33.333% - 6px); min-height: 190px; } .task-card-info { font-size: 12px; } }
+@media (min-width: 900px) { .task-card { flex-basis: 33.333%; } .task-card-body { min-height: 180px; } .task-card-info, .task-card-name { font-size: 12px; } }

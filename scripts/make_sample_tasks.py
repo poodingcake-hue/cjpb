@@ -17,7 +17,7 @@ TASKS = os.path.join(ROOT, "db", "tasks.json")
 SUPPLIES = os.path.join(ROOT, "db", "supplies.json")
 
 HOSTS = ["지민", "서연", "하린", "수아", "예린", "다은", "채원", "윤아"]
-MODELS = ["리아", "소희", "나연", "유진", "태오", "준"]
+MODELS = ["모델1", "모델2"]   # 모델은 항상 2명
 NOTES = [
     "오프닝 전 메인 디피 컬러 확인", "구간 시작 시 전 컬러 행거 노출", "호스트 착장 교체 시간 30초 확보",
     "클로즈업 컷 많음 – 보풀·실밥 체크", "핏 비교 컷 진행 (S/M 나란히)", "소재 터치 컷 – 원단 샘플 준비",
@@ -59,11 +59,11 @@ def main():
 
     added = 0
     for slot, codes in sorted(slots.items()):
-        if slot in tasks:
-            continue
+        if slot in tasks and not tasks[slot].get("sample"):
+            continue   # 사람이 쓴 작업수행서는 그대로
         rnd = random.Random(slot)
         hosts = rnd.sample(HOSTS, 2 if rnd.random() < 0.8 else 1)
-        models = rnd.sample(MODELS, rnd.choice([0, 1, 1, 2]))
+        models = list(MODELS)
         rnd.shuffle(codes)
         n_sec = 1 if len(codes) <= 2 else min(4, max(2, round(len(codes) / 2.5)))
         sections = [{"id": i + 1, "note": rnd.choice(NOTES), "rows": []} for i in range(n_sec)]
