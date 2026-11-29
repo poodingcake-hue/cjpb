@@ -12,7 +12,7 @@ const parseTime = (timeStr: any) => {
 };
 
 const SchedulePage = () => {
-  const { allItems, allStockMap, selDate, setSelDate, initApp, isLoading, allSupplies, allWeather } = useAppStore();
+  const { allItems, allStockMap, selDate, setSelDate, initApp, isLoading, allSupplies, allWeather, allTasks } = useAppStore();
   const navigate = useNavigate();
   // 전체내역(미보유 상품 포함)을 펼쳐 둔 시간대
   const [expandedTimes, setExpandedTimes] = useState<Set<string>>(new Set());
@@ -202,6 +202,52 @@ const SchedulePage = () => {
                     </svg>
                   </button>
                 </div>
+                {(() => {
+                  const task = (allTasks || {})[`${selDate} ${time.split('|')[0]}`];
+                  const hasRows = task && (task.sections || []).some((sec: any) => sec.rows?.length);
+                  if (!hasRows || isExpanded) return null;
+                  return (
+                    <div className="task-view">
+                      {task.sections.filter((sec: any) => sec.rows?.length || sec.note).map((sec: any) => (
+                        <div key={sec.id} className="task-view-sec">
+                          <div className="task-view-head">
+                            <span className="task-view-no">구간 {sec.id}</span>
+                            {sec.note && <span className="task-view-note">{sec.note}</span>}
+                          </div>
+                          <div className="task-swipe">
+                            {sec.rows.map((row: any) => {
+                              const d = getDisplayItem({ code: row.code, isMaster: false });
+                              const supply = allSupplies?.find(x => String(x.code) === String(d.masterCode || row.code))?.text;
+                              const people = (label: string, o: Record<string, string>) =>
+                                Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => (
+                                  <div key={label + k} className="tv-line"><b>{label}</b><em>{v}</em> {k}</div>
+                                ));
+                              return (
+                                <div key={row.code} className="task-card" onClick={() => navigate(`/detail/${d.masterCode || row.code}`)}>
+                                  <div className="task-card-img">
+                                    <img src={getProductImage(d) || ''} alt={d.name} />
+                                  </div>
+                                  <div className="task-card-info">
+                                    <div className="tv-name">{d.name}</div>
+                                    {(row.main || row.hanger) && (
+                                      <div className="tv-line">{row.main && <><b>메인</b><em>{row.main}</em> </>}{row.hanger && <><b>행거</b><em>{row.hanger}</em></>}</div>
+                                    )}
+                                    {people('착장', row.wear)}
+                                    {people('모델', row.model)}
+                                    {people('핸들', row.hand)}
+                                    {row.memo && <div className="tv-memo">{row.memo}</div>}
+                                    {supply && <div className="tv-supply">{supply}</div>}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+                {!((allTasks || {})[`${selDate} ${time.split('|')[0]}`]?.sections || []).some((sec: any) => sec.rows?.length) || isExpanded ? (
                 <div className="product-grid schedule-grid">
                   {getRenderItems(time).map((rawItem: any) => {
                     const isOwned = masterCodes.has(String(rawItem.code));
@@ -228,6 +274,7 @@ const SchedulePage = () => {
                     );
                   })}
                 </div>
+                ) : null}
               </div>
             );
           })

@@ -16,6 +16,7 @@ const P = {
   outfits: 'db/outfits.json',
   notes: 'db/notes.json',
   supplies: 'db/supplies.json',
+  tasks: 'db/tasks.json',
 };
 
 const newId = () => `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -39,6 +40,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   allNotes: [],
   allSupplies: [],
   allHistory: [],
+  allTasks: {},
   allWeather: null,
   selDate: null,
   filteredItems: [],
@@ -68,6 +70,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   apiClient,
 
   // 착장/유의사항/부자재 저장 (상품코드 단위로 덮어쓰기)
+  // 작업수행서 저장 (sheet = null 이면 삭제). 다른 방송의 작업수행서는 최신 파일 기준으로 보존
+  saveTaskToBackend: async (slot: string, sheet: any) => {
+    const saved = await updateJson<Record<string, any>>(P.tasks, {}, cur => {
+      const next = { ...(cur || {}) };
+      if (sheet) next[slot] = { ...sheet, slot, updatedAt: new Date().toISOString() };
+      else delete next[slot];
+      return next;
+    }, `작업수행서 ${sheet ? '저장' : '삭제'} ${slot}`);
+    set({ allTasks: saved });
+  },
+
   saveToBackend: async (fileName: string, data: any, productCode: string) => {
     const code = String(productCode);
     if (fileName === 'outfits.json') {
@@ -212,12 +225,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       ]);
 
       // 2) 앱이 저장한 데이터 (GitHub 저장소 db/)
-      const [products, history, outfits, notes, supplies] = await Promise.all([
+      const [products, history, outfits, notes, supplies, tasks] = await Promise.all([
         readJson<any[]>(P.products, []),
         readJson<any[]>(P.history, []),
         readJson<any[]>(P.outfits, []),
         readJson<any[]>(P.notes, []),
         readJson<any[]>(P.supplies, []),
+        readJson<Record<string, any>>(P.tasks, {}),
       ]);
 
       const deletedCodes = new Set(products.filter(p => p.deleted).map(p => String(p.code)));
@@ -258,6 +272,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         allOutfits: outfits,
         allNotes: notes,
         allSupplies: supplies,
+        allTasks: tasks || {},
         allHistory: [...seedLogs, ...history],
         allWeather: weather,
         isLoading: false,

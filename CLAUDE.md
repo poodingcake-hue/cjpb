@@ -20,6 +20,7 @@
 | `db/products.json` | 앱 | 상품등록·수정. 자동 상품보다 우선. `deleted: true` 면 숨김 |
 | `db/history.json` | 앱 | 재고 이력 (IN / RENT 음수 / RETURN 양수+ref_id / ADJUST) |
 | `db/outfits.json`, `db/notes.json`, `db/supplies.json` | 앱 | 착장 / 특이사항 / 준비물. 처음 값은 `scripts/make_sample_data.py`가 롯데 데이터를 참고해 만든 **가상 데이터** (착장자는 가상 이름) |
+| `db/tasks.json` | 앱 | 작업수행서. `{ "YYYY-MM-DD HH:MM": {hosts, models, sections:[{id, note, rows:[{code, main, hanger, hand{호스트:사이즈}, wear{호스트:사이즈}, model{모델:사이즈}, memo}]}]} }`. 작성된 방송은 편성표에서 구간별 가로 스와이프(이미지\|작업내용 2개씩)로, 없는 방송은 3개씩 그리드. 처음 값은 `scripts/make_sample_tasks.py` 의 **가상 데이터**(`sample: true`, 빈 방송만 채움) |
 | `uploads/` | 앱 | 상품 이미지 |
 
 **재고 = seed_stock + SUM(history.qty)** (롯데 규칙과 같음: 재고는 저장하지 않고 이력에서 계산).

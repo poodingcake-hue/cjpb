@@ -86,6 +86,19 @@ export interface BodyAnalysis {
     isAnalyzing: boolean;
 }
 
+/** 작업수행서 (방송 1개당 1장, key = 방송시작 "YYYY-MM-DD HH:MM") */
+export interface TaskRow {
+    code: string;
+    main: string;                       // 메인 사이즈
+    hanger: string;                     // 행거 사이즈
+    hand: Record<string, string>;       // 호스트 이름 → 핸들링 사이즈
+    wear: Record<string, string>;       // 호스트 이름 → 착장 사이즈
+    model: Record<string, string>;      // 모델 이름 → 착장 사이즈
+    memo: string;                       // 자유 메모
+}
+export interface TaskSection { id: number; note: string; rows: TaskRow[]; }
+export interface TaskSheet { slot: string; hosts: string[]; models: string[]; sections: TaskSection[]; updatedAt?: string; }
+
 export interface AppState {
     allItems: Item[];
     allStockMap: Record<string, InventoryItem[]>;
@@ -93,6 +106,8 @@ export interface AppState {
     allNotes: NoteItem[];
     allSupplies: SupplyItem[];
     allHistory: HistoryLog[];
+    allTasks: Record<string, TaskSheet>;
+    saveTaskToBackend: (slot: string, sheet: TaskSheet | null) => Promise<void>;
     allWeather: any;
     selDate: string | null;
     filteredItems: Item[];
