@@ -233,7 +233,7 @@ const SchedulePage = () => {
                                     </div>
                                     <div className="task-card-info">
                                       {(row.main || row.hanger) && (
-                                        <div className="tv-line">{row.main && <><b>메인</b> <em>{row.main}</em> </>}{row.hanger && <><b>행거</b> <em>{row.hanger}</em></>}</div>
+                                        <div className="tv-line">{row.main && <><em className="tv-main">{row.main}</em> </>}{row.hanger && <><b>행거</b> <em>{row.hanger}</em></>}</div>
                                       )}
                                       {Object.keys({ ...(row.hand || {}), ...(row.wear || {}) }).map(h => (
                                         <div key={h}>
